@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8">
+  <title>Untitled</title>
+  
+
+</head>
+<body>
+<!-- partial:index.partial.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Friendship Day Surprise!</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f9d29d 0%, #f6be7b 100%);
+            text-align: center;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            min-height: 100vh;
+        }
+        h1 {
+            margin-top: 18vw;
+            font-size: 7vw;
+            color: #993366;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px #fff5e6;
+        }
+        #friend-pic {
+            display: block;
+            margin: 6vw auto 2vw auto;
+            max-width: 90vw;
+            width: 360px;
+            height: auto;
+            border-radius: 18px;
+            box-shadow: 0 3px 16px #8a6a32a3;
+        }
+        #message {
+            display: none;
+            font-size: 5vw;
+            margin: 8vw 0 0 0;
+            color: #ff7f00;
+            transition: 0.6s;
+        }
+        #musicBtn {
+            background: #32936f;
+            color: white;
+            border: none;
+            padding: 4vw 8vw;
+            font-size: 5vw;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-top:8vw;
+            box-shadow: 1px 2px 6px #d2a469;
+            transition: background 0.3s;
+        }
+        #musicBtn:hover {
+            background: #91c483;
+        }
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+        @media (max-width: 450px) {
+            h1 { margin-top: 15vw; font-size: 9vw; }
+            #message, #musicBtn { font-size: 6vw; }
+        }
+    </style>
+</head>
+<body>
+    <h1>🎉 Happy Friendship Day! 🎉</h1>
+    <img id="friend-pic" src="https://www.dropbox.com/scl/fi/r47t5v2tukwycnckc185o/IMG-20250403-WA0023.jpg?rlkey=0eoxsy9wco2eelrrxd7da2bqt&st=fd2j9bru&dl=1" alt="Friendship Pic" />
+    <button id="musicBtn">Unveil Your Friendship Surprise</button>
+    <div id="message">💛 Cheers to all the adventures, secrets, and laughter! Happy Friendship Day, superstar! 💛</div>
+    <audio id="friendMusic" src="https://www.dropbox.com/scl/fi/vnfw5k8zy1qqerpyw6jcy/yaaron_kk-1.mp3?rlkey=fxovdxf94329plubci88hrt3p&st=dxfn4g7c&dl=1"></audio>
+    <canvas id="decorCanvas"></canvas>
+
+    <script>
+        // Responsive confetti & balloons
+        const canvas = document.getElementById('decorCanvas');
+        const ctx = canvas.getContext('2d');
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        let confettiPieces = [];
+        const confettiColors = ["#ffd700","#ff69b4","#32cd32","#8a2be2","#ff7f50"];
+        function newConfettiPiece() {
+            return {
+                x: Math.random()*canvas.width,
+                y: Math.random()*canvas.height - canvas.height,
+                r: 6 + Math.random()*11,
+                d: Math.random()*canvas.height,
+                color: confettiColors[Math.floor(Math.random()*confettiColors.length)],
+                tilt: Math.floor(Math.random()*10)-10,
+                tiltAngleIncremental: (Math.random()*0.07) + .05,
+                tiltAngle: 0
+            };
+        }
+        for(let i = 0; i < 70; i++) confettiPieces.push(newConfettiPiece());
+
+        let balloonColors = [
+            "#ff7f50","#40e0d0","#ffef00","#e75480","#4b0082","#7fff00","#f08080","#db7093"
+        ];
+        function randomColor() {
+            return balloonColors[Math.floor(Math.random() * balloonColors.length)];
+        }
+        let balloons = [];
+        function newBalloon() {
+            let radius = 22+Math.random()*14;
+            let x = Math.random() * (canvas.width - 2*radius) + radius;
+            let y = canvas.height + radius + Math.random() * 120;
+            let speed = 1 + Math.random()*1.3;
+            let sway = 22 + Math.random()*30;
+            let swaySpeed = 0.01 + Math.random()*0.017;
+            let wind = (Math.random()-0.5) * 0.7;
+            return {
+                x, y, startX: x, radius,
+                color: randomColor(),
+                speed, sway, swaySpeed,
+                angle: Math.random(),
+                wind
+            };
+        }
+        for(let i=0; i<14; i++) balloons.push(newBalloon());
+
+        function draw() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+
+            for(let i =0; i < confettiPieces.length; i++){
+                let p = confettiPieces[i];
+                ctx.beginPath();
+                ctx.lineWidth = p.r;
+                ctx.strokeStyle = p.color;
+                ctx.moveTo(p.x + p.tilt + (p.r/3), p.y);
+                ctx.lineTo(p.x + p.tilt, p.y + p.tilt + (p.r/5));
+                ctx.stroke();
+            }
+            for(let i=0; i<confettiPieces.length; i++){
+                let p = confettiPieces[i];
+                p.y += Math.cos(p.d) + 1 + p.r/2;
+                p.x += Math.sin(0);
+                p.tiltAngle += p.tiltAngleIncremental;
+                p.tilt = Math.sin(p.tiltAngle - (i%3)) * 15;
+                if (p.y > canvas.height) {
+                    confettiPieces[i]=newConfettiPiece();
+                    confettiPieces[i].y= -10;
+                }
+            }
+
+            for (let i=0; i < balloons.length; i++) {
+                let b = balloons[i];
+                ctx.save();
+                ctx.beginPath();
+                ctx.ellipse(b.x + Math.sin(b.angle) * b.sway, b.y, b.radius*0.8, b.radius, Math.PI, 0, 2 * Math.PI);
+                ctx.fillStyle = b.color;
+                ctx.globalAlpha = 0.73;
+                ctx.fill();
+                ctx.restore();
+
+                ctx.beginPath();
+                ctx.moveTo(b.x + Math.sin(b.angle) * b.sway, b.y + b.radius);
+                ctx.bezierCurveTo(
+                    b.x + Math.sin(b.angle)*b.sway + 5, b.y + b.radius + 15,
+                    b.x + Math.sin(b.angle)*b.sway - 8, b.y + b.radius + 40,
+                    b.x + Math.sin(b.angle)*b.sway + 2, b.y + b.radius + 60
+                );
+                ctx.strokeStyle = "#a67458";
+                ctx.lineWidth = 2.3;
+                ctx.globalAlpha = 0.48;
+                ctx.stroke();
+                ctx.globalAlpha = 1.0;
+            }
+            for (let i=0; i < balloons.length; i++) {
+                let b = balloons[i];
+                b.y -= b.speed;
+                b.angle += b.swaySpeed;
+                b.x = b.startX + Math.sin(b.angle) * b.sway + b.wind*b.y/55;
+                if (b.y + b.radius < -20) {
+                    balloons[i] = newBalloon();
+                }
+            }
+            requestAnimationFrame(draw);
+        }
+        draw();
+
+        document.getElementById('musicBtn').addEventListener('click', function(){
+            document.getElementById('friendMusic').play();
+            document.getElementById('message').style.display = 'block';
+            this.style.display = 'none';
+        });
+    </script>
+</body>
+</html>
+<!-- partial -->
+  
+</body>
+</html>
